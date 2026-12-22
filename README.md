@@ -1,20 +1,22 @@
 # AItana
 
-Asistente de Telegram en Python con conversación mediante Together AI, memoria corta por chat y registro sencillo de gastos en CSV.
+> A conversational Telegram assistant with short-term memory and expense logging.
 
-## Funciones actuales
+A Python bot powered by Together AI, with chat-specific conversation history and basic CSV expense tracking.
 
-- `/start`, `/help`: guía.
-- `/stats`, `/clear`: consultar o vaciar memoria.
-- `/debug on` y `/debug off`: mostrar/ocultar bloques de razonamiento del proveedor.
-- Mensajes de gasto reconocidos mediante expresiones regulares: CSV por nombre.
-- Otros mensajes: conversación con el modelo configurado.
+## Features
 
-**No es una IA completamente local.** Telegram y Together AI son servicios externos. La detección de gastos no es un parser financiero universal y el nombre escrito en un mensaje no acredita una identidad.
+- `/start`, `/help`: usage guidance.
+- `/stats`, `/clear`: inspect or clear conversation memory.
+- `/debug on`, `/debug off`: show or hide provider reasoning blocks.
+- Regex-based expense recognition and a per-name CSV file.
+- Other messages are sent to the configured model.
 
-## Instalación y arranque
+**This is not a fully local AI system.** Telegram and Together AI are external services. Expense recognition is not a universal financial parser, and names in messages do not establish identity.
 
-Requisitos: Python 3.10 o superior, token de bot de Telegram y clave de Together AI para conversar.
+## Getting started
+
+Requires Python 3.10+, a Telegram bot token and a Together AI API key.
 
 ```bash
 git clone https://github.com/albertomx2/AItana.git
@@ -26,31 +28,31 @@ python -m pip install -e .
 cp .env.example .env
 ```
 
-En Windows: `.venv\Scripts\Activate.ps1`. Edita el entorno:
+On Windows use `.venv\Scripts\Activate.ps1`. Configure the environment:
 
-| Variable | Función |
+| Variable | Purpose |
 | --- | --- |
-| AITANA_TOKEN | Token obtenido con BotFather |
-| TOGETHER_API_KEY | Clave privada del proveedor |
-| MODEL_NAME | Identificador de un modelo disponible en tu cuenta |
-| MAX_HISTORY | Pares de mensajes mantenidos, por defecto 6 |
-| MAX_TOKENS_OUT | Límite de salida, por defecto 600 |
+| AITANA_TOKEN | Telegram token from BotFather |
+| TOGETHER_API_KEY | Private provider API key |
+| MODEL_NAME | Available model identifier |
+| MAX_HISTORY | Conversation pairs retained; default 6 |
+| MAX_TOKENS_OUT | Output limit; default 600 |
 
 ```bash
 python -m aitana
 ```
 
-El bot usa polling; no requiere publicar un puerto ni configurar webhook. Abre el chat del bot y prueba `/help`. Detén el proceso con Ctrl+C.
+The bot uses polling; no public port or webhook is required. Open the bot chat and try `/help`. Stop with Ctrl+C.
 
-El modelo por defecto del código es histórico: confirma que sigue disponible y su precio en tu cuenta. No se garantiza acceso gratuito. Parte de la configuración del cliente LLM se lee al importar módulos: si `MODEL_NAME` del archivo no se aplica, exporta la variable antes de arrancar y reinicia.
+The default model identifier is historical; confirm current availability and pricing. Free access is not guaranteed. Some LLM client settings are read at import time: if `MODEL_NAME` is not applied from the file, export it before launching and restart.
 
-## Persistencia y privacidad
+## Persistence and privacy
 
-Los gastos se escriben en `data/gastos_<nombre>.csv`, con fecha, cantidad, lugar y mensaje original. Revisa `src/aitana/memory.py` para la memoria SQLite. Guarda copias privadas y no subas CSV, memoria, mensajes ni `.env`.
+Expenses are written to `data/gastos_<nombre>.csv` with date, amount, place and original message. See `src/aitana/memory.py` for SQLite memory. Keep private backups and never commit CSV files, chat history, memory or `.env`.
 
-No hay lista de usuarios autorizados en el arranque revisado: antes de uso real, añadir control de acceso, límites y una política de retención. No enviar documentos confidenciales al proveedor.
+The reviewed startup code has no authorized-user allowlist. Add access control, limits and a retention policy before real use. Do not submit confidential documents to the provider.
 
-## Desarrollo
+## Development
 
 ```bash
 python -m pip install -r dev-requirements.txt
@@ -59,6 +61,6 @@ python -m ruff check src tests
 python -m mypy src/aitana
 ```
 
-`src/aitana/handlers` gestiona comandos; `llm_client.py` llama a Together; `utils/expenses.py` analiza gastos. Esta revisión comprueba documentación contra el código, no la conexión real a Telegram/Together.
+`src/aitana/handlers` handles commands; `llm_client.py` calls Together AI; `utils/expenses.py` parses expenses. The documentation review does not validate live connections.
 
-MIT, según `LICENSE`. Pendientes: autorización, mejor extracción, tests de integración y despliegue reproducible.
+MIT license; see [LICENSE](LICENSE). Remaining work includes authorization, improved extraction, integration tests and reproducible deployment.
